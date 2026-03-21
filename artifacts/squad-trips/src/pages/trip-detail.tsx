@@ -3,8 +3,8 @@ import { useRoute } from "wouter";
 import { format } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
-  CheckCircle2, Plus, Calendar as CalIcon, MapPin, 
-  CreditCard, Plane, UserPlus, Info, ThumbsUp, AlertTriangle
+  CheckCircle2, Plus, Calendar as CalIcon, MapPin, ArrowRight,
+  CreditCard, Plane, UserPlus, Info, ThumbsUp, AlertTriangle, PartyPopper
 } from "lucide-react";
 import { 
   useGetTrip, useUpdateTrip, useInviteMember, 
@@ -429,5 +429,3 @@ export default function TripDetail() {
   );
 }
 
-// Add ArrowRight as it was missing from imports but used above
-import { ArrowRight } from "lucide-react";

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { format } from "date-fns";
-import { Plus, Users, Calendar, MapPin, ArrowRight } from "lucide-react";
+import { Plus, Users, Calendar, MapPin, ArrowRight, PlaneTakeoff } from "lucide-react";
 import { motion } from "framer-motion";
 import { useListTrips, TripStage } from "@workspace/api-client-react";
 import { useCreateTrip } from "@/hooks/use-trips";
