@@ -7,11 +7,14 @@ import {
   CreditCard, Plane, UserPlus, Info, ThumbsUp, AlertTriangle, PartyPopper
 } from "lucide-react";
 import { 
-  useGetTrip, useUpdateTrip, useInviteMember, 
-  useUpdateMemberRsvp, useUpdateMemberBooking, 
-  useAddDestination, useVoteForDestination, useConfirmDestination,
+  useGetTrip,
   TripStage, RsvpStatus, BookingStatus
 } from "@workspace/api-client-react";
+import {
+  useUpdateTrip, useInviteMember,
+  useUpdateMemberRsvp, useUpdateMemberBooking,
+  useAddDestination, useVoteForDestination, useConfirmDestination,
+} from "@/hooks/use-trips";
 
 import { Layout } from "@/components/layout";
 import { StageIndicator } from "@/components/stage-indicator";
