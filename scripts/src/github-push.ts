@@ -1,54 +1,27 @@
-import { ReplitConnectors } from "@replit/connectors-sdk";
 import { execSync } from "child_process";
+import { readFileSync, writeFileSync } from "fs";
 
-const connectors = new ReplitConnectors();
+const token = process.env.GITHUB_TOKEN;
+if (!token) throw new Error("GITHUB_TOKEN is not set");
 
-async function main() {
-  // Get authenticated user
-  const userRes = await connectors.proxy("github", "/user", { method: "GET" });
-  const user = await userRes.json() as { login: string; name: string };
-  console.log(`Logged in as: ${user.login} (${user.name ?? ""})`);
+const username = "RixCake";
+const repoName = "squad-trips";
+const remoteUrl = `https://${token}@github.com/${username}/${repoName}.git`;
 
-  // Check if repo already exists
-  const repoName = "squad-trips";
-  const checkRes = await connectors.proxy("github", `/repos/${user.login}/${repoName}`, { method: "GET" });
+// Read and update the git config directly
+const configPath = "/home/runner/workspace/.git/config";
+let config = readFileSync(configPath, "utf8");
 
-  let repoUrl: string;
+// Remove any existing github remote section
+config = config.replace(/\[remote "github"\][^\[]*/s, "");
 
-  if (checkRes.ok) {
-    const existingRepo = await checkRes.json() as { html_url: string; clone_url: string };
-    console.log(`Repository already exists: ${existingRepo.html_url}`);
-    repoUrl = existingRepo.clone_url;
-  } else {
-    // Create new repo
-    const createRes = await connectors.proxy("github", "/user/repos", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: repoName,
-        description: "Squad Trips - The group travel app that actually gets everyone on the plane",
-        private: false,
-        auto_init: false,
-      }),
-    });
+// Add github remote
+config += `\n[remote "github"]\n\turl = ${remoteUrl}\n\tfetch = +refs/heads/*:refs/remotes/github/*\n`;
 
-    if (!createRes.ok) {
-      const err = await createRes.text();
-      throw new Error(`Failed to create repo: ${err}`);
-    }
+writeFileSync(configPath, config);
+console.log("Configured github remote.");
 
-    const newRepo = await createRes.json() as { html_url: string; clone_url: string };
-    console.log(`Created repository: ${newRepo.html_url}`);
-    repoUrl = newRepo.clone_url;
-  }
-
-  // Get a token for git operations via connectors
-  // We'll output the info needed for the git push command
-  console.log(`REPO_URL=${repoUrl}`);
-  console.log(`GITHUB_USERNAME=${user.login}`);
-}
-
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+// Push to GitHub
+console.log("Pushing to GitHub...");
+execSync(`git push github HEAD:main --force`, { stdio: "inherit", cwd: "/home/runner/workspace" });
+console.log(`\nDone! View your repo at: https://github.com/${username}/${repoName}`);
