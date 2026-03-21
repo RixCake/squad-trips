@@ -1,22 +1,31 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
-  version: 0.1.0
-  description: API specification
+  version: 1.0.0
+  description: Squad Trips API - Group travel planning
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: trips
+    description: Trip management
+  - name: members
+    description: Trip member management
+  - name: availability
+    description: Scheduling and availability
+  - name: voting
+    description: Destination voting
+  - name: booking
+    description: Booking status tracking
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +33,331 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /trips:
+    get:
+      operationId: listTrips
+      tags: [trips]
+      summary: List all trips
+      responses:
+        "200":
+          description: List of trips
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Trip"
+    post:
+      operationId: createTrip
+      tags: [trips]
+      summary: Create a new trip
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTripRequest"
+      responses:
+        "201":
+          description: Trip created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trip"
+
+  /trips/{tripId}:
+    get:
+      operationId: getTrip
+      tags: [trips]
+      summary: Get a trip by ID
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Trip details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TripDetail"
+        "404":
+          description: Trip not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateTrip
+      tags: [trips]
+      summary: Update trip details
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTripRequest"
+      responses:
+        "200":
+          description: Trip updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trip"
+
+  /trips/{tripId}/members:
+    get:
+      operationId: listTripMembers
+      tags: [members]
+      summary: List members of a trip
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of members
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TripMember"
+    post:
+      operationId: inviteMember
+      tags: [members]
+      summary: Invite a member to the trip
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InviteMemberRequest"
+      responses:
+        "201":
+          description: Member invited
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TripMember"
+
+  /trips/{tripId}/members/{memberId}/rsvp:
+    patch:
+      operationId: updateMemberRsvp
+      tags: [members]
+      summary: Update member RSVP status
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: memberId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateRsvpRequest"
+      responses:
+        "200":
+          description: RSVP updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TripMember"
+
+  /trips/{tripId}/members/{memberId}/booking:
+    patch:
+      operationId: updateMemberBooking
+      tags: [members]
+      summary: Update member booking status
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: memberId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBookingRequest"
+      responses:
+        "200":
+          description: Booking status updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TripMember"
+
+  /trips/{tripId}/availability:
+    get:
+      operationId: getTripAvailability
+      tags: [availability]
+      summary: Get availability submissions for a trip
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Availability data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AvailabilityResult"
+    post:
+      operationId: submitAvailability
+      tags: [availability]
+      summary: Submit availability for a member
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitAvailabilityRequest"
+      responses:
+        "201":
+          description: Availability submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemberAvailability"
+
+  /trips/{tripId}/destinations:
+    get:
+      operationId: listDestinations
+      tags: [voting]
+      summary: List destination options for a trip
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of destinations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Destination"
+    post:
+      operationId: addDestination
+      tags: [voting]
+      summary: Add a destination option
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddDestinationRequest"
+      responses:
+        "201":
+          description: Destination added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Destination"
+
+  /trips/{tripId}/destinations/{destinationId}/vote:
+    post:
+      operationId: voteForDestination
+      tags: [voting]
+      summary: Vote for a destination
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: destinationId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VoteRequest"
+      responses:
+        "200":
+          description: Vote recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Destination"
+
+  /trips/{tripId}/destinations/{destinationId}/confirm:
+    post:
+      operationId: confirmDestination
+      tags: [voting]
+      summary: Confirm the selected destination
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: destinationId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Destination confirmed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trip"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +368,303 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    TripStage:
+      type: string
+      enum:
+        - interest
+        - scheduling
+        - destination
+        - booking
+        - in_trip
+        - completed
+
+    RsvpStatus:
+      type: string
+      enum:
+        - pending
+        - yes
+        - no
+        - maybe
+
+    BookingStatus:
+      type: string
+      enum:
+        - not_booked
+        - flight_booked
+        - hotel_booked
+        - fully_booked
+
+    Trip:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        stage:
+          $ref: "#/components/schemas/TripStage"
+        organizerName:
+          type: string
+        startDate:
+          type: string
+          nullable: true
+        endDate:
+          type: string
+          nullable: true
+        destination:
+          type: string
+          nullable: true
+        bookingDeadline:
+          type: string
+          nullable: true
+        memberCount:
+          type: integer
+        confirmedCount:
+          type: integer
+        fullyBookedCount:
+          type: integer
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - stage
+        - organizerName
+        - memberCount
+        - confirmedCount
+        - fullyBookedCount
+        - createdAt
+
+    TripDetail:
+      allOf:
+        - $ref: "#/components/schemas/Trip"
+        - type: object
+          properties:
+            members:
+              type: array
+              items:
+                $ref: "#/components/schemas/TripMember"
+            destinations:
+              type: array
+              items:
+                $ref: "#/components/schemas/Destination"
+          required:
+            - members
+            - destinations
+
+    TripMember:
+      type: object
+      properties:
+        id:
+          type: integer
+        tripId:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        rsvpStatus:
+          $ref: "#/components/schemas/RsvpStatus"
+        bookingStatus:
+          $ref: "#/components/schemas/BookingStatus"
+        isOrganizer:
+          type: boolean
+        createdAt:
+          type: string
+      required:
+        - id
+        - tripId
+        - name
+        - rsvpStatus
+        - bookingStatus
+        - isOrganizer
+        - createdAt
+
+    Destination:
+      type: object
+      properties:
+        id:
+          type: integer
+        tripId:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        imageUrl:
+          type: string
+          nullable: true
+        voteCount:
+          type: integer
+        voters:
+          type: array
+          items:
+            type: string
+        isConfirmed:
+          type: boolean
+        createdAt:
+          type: string
+      required:
+        - id
+        - tripId
+        - name
+        - voteCount
+        - voters
+        - isConfirmed
+        - createdAt
+
+    MemberAvailability:
+      type: object
+      properties:
+        id:
+          type: integer
+        tripId:
+          type: integer
+        memberId:
+          type: integer
+        memberName:
+          type: string
+        availableDates:
+          type: array
+          items:
+            type: string
+        submittedAt:
+          type: string
+      required:
+        - id
+        - tripId
+        - memberId
+        - memberName
+        - availableDates
+        - submittedAt
+
+    AvailabilityResult:
+      type: object
+      properties:
+        submissions:
+          type: array
+          items:
+            $ref: "#/components/schemas/MemberAvailability"
+        overlappingDates:
+          type: array
+          items:
+            type: string
+        pendingMembers:
+          type: array
+          items:
+            type: string
+      required:
+        - submissions
+        - overlappingDates
+        - pendingMembers
+
+    CreateTripRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        organizerName:
+          type: string
+      required:
+        - name
+        - organizerName
+
+    UpdateTripRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        stage:
+          $ref: "#/components/schemas/TripStage"
+        startDate:
+          type: string
+        endDate:
+          type: string
+        destination:
+          type: string
+        bookingDeadline:
+          type: string
+
+    InviteMemberRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+      required:
+        - name
+
+    UpdateRsvpRequest:
+      type: object
+      properties:
+        rsvpStatus:
+          $ref: "#/components/schemas/RsvpStatus"
+      required:
+        - rsvpStatus
+
+    UpdateBookingRequest:
+      type: object
+      properties:
+        bookingStatus:
+          $ref: "#/components/schemas/BookingStatus"
+      required:
+        - bookingStatus
+
+    SubmitAvailabilityRequest:
+      type: object
+      properties:
+        memberId:
+          type: integer
+        availableDates:
+          type: array
+          items:
+            type: string
+      required:
+        - memberId
+        - availableDates
+
+    AddDestinationRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        imageUrl:
+          type: string
+      required:
+        - name
+
+    VoteRequest:
+      type: object
+      properties:
+        memberId:
+          type: integer
+        memberName:
+          type: string
+      required:
+        - memberId
+        - memberName

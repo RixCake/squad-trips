@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Squad Trips"
+version = "1.0.0"
+id = "artifacts/squad-trips"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25266
+
+[services.development]
+run = "pnpm --filter @workspace/squad-trips run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/squad-trips", "run", "build" ]
+publicDir = "artifacts/squad-trips/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25266"
+BASE_PATH = "/"

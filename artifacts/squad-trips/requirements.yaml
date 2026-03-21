@@ -1,0 +1,22 @@
+packages:
+  "framer-motion": "For fluid animations, page transitions, and interactive UI feedback"
+  "date-fns": "For formatting and manipulating travel dates easily"
+  "react-day-picker": "For the scheduling calendar component"
+  "react-hook-form": "For robust form state management"
+  "@hookform/resolvers": "For Zod validation integration with forms"
+  "zod": "For runtime type validation of form inputs"
+  "clsx": "For conditional class name merging"
+  "tailwind-merge": "For merging tailwind classes safely"
+
+images:
+  - path: "artifacts/squad-trips/public/images/hero-bg.png"
+    description: "Vibrant abstract sunset gradient mesh with warm coral, orange, and soft peach tones, elegant flowing shapes"
+    aspect_ratio: "16:9"
+  - path: "artifacts/squad-trips/public/images/placeholder-dest.png"
+    description: "Minimalist stylized illustration of a tropical beach or city skyline in a warm monochromatic sunset palette"
+    aspect_ratio: "16:9"
+
+notes:
+  - Using generated Orval hooks from @workspace/api-client-react
+  - Creating wrapper hooks in src/hooks to handle automatic TanStack Query cache invalidation
+  - Mocking auth by allowing the user to select which "member" they are acting as when performing member-specific actions
